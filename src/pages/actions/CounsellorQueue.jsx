@@ -5,7 +5,9 @@ import {
   Check,
   Forward,
   PhoneCall,
+  Search,
   ShieldAlert,
+  X,
 } from "lucide-react";
 import Card from "../../components/Card";
 import Tag from "../../components/Tag";
@@ -36,6 +38,13 @@ function writeStoredBookings(map) {
   }
 }
 
+const QUEUE_FILTERS = [
+  { key: "all", label: "All" },
+  { key: "crisis", label: "Urgent" },
+  { key: "red", label: "Referrals" },
+  { key: "amber", label: "Escalated" },
+];
+
 export default function CounsellorQueue() {
   const {
     currentWeek,
@@ -43,8 +52,12 @@ export default function CounsellorQueue() {
     mentorOutcomes,
     checkIns,
     consentByStudent,
+    supportRequests,
+    studentMessages,
   } = useWeek();
   const [bookings, setBookings] = useState(() => readStoredBookings());
+  const [tierFilter, setTierFilter] = useState("all");
+  const [searchQuery, setSearchQuery] = useState("");
 
   useEffect(() => {
     writeStoredBookings(bookings);
@@ -88,6 +101,19 @@ export default function CounsellorQueue() {
       }
     }
 
+    const callbackSet = new Set(
+      (supportRequests || [])
+        .filter((r) => r.week === currentWeek && r.type === "counsellor")
+        .map((r) => r.studentId)
+    );
+
+    const messageByStudent = new Map();
+    for (const m of studentMessages || []) {
+      if (m.week === currentWeek && m.message && !messageByStudent.has(m.studentId)) {
+        messageByStudent.set(m.studentId, m.message);
+      }
+    }
+
     const tier1Crisis = [];
     const tier2RedOrReferred = [];
     const tier3EscalatedAmber = [];
@@ -121,6 +147,8 @@ export default function CounsellorQueue() {
         reasons,
         suggestions,
         outcome: outcomeByStudent.get(student.id) || null,
+        hasCallback: callbackSet.has(student.id),
+        directMessage: messageByStudent.get(student.id) || "",
       });
       addedIds.add(student.id);
     }
@@ -134,6 +162,7 @@ export default function CounsellorQueue() {
       const isCounsellorReferral =
         outcome?.action === "referred" &&
         outcome?.routedTo === "Student Counsellor";
+      const hasCallback = callbackSet.has(student.id);
       const extraNote = checkInNoteByStudent.get(student.id) || "";
       const suggestions = getSupportSuggestions(
         student,
@@ -151,19 +180,32 @@ export default function CounsellorQueue() {
           reasons: result.reasons,
           suggestions,
           outcome,
+          hasCallback,
+          directMessage: messageByStudent.get(student.id) || "",
         });
         addedIds.add(student.id);
-      } else if (result.level === "red" || isCounsellorReferral) {
+      } else if (result.level === "red" || isCounsellorReferral || hasCallback) {
+        const badgeText = hasCallback && !isCounsellorReferral && result.level !== "red"
+          ? "Student requested callback"
+          : isCounsellorReferral
+            ? "Referred by mentor"
+            : "Multi-layer escalation";
+        const reasons = hasCallback
+          ? [
+              { signal: "callbackRequest", text: "Requested counsellor callback" },
+              ...(result.reasons || []),
+            ].slice(0, 3)
+          : result.reasons;
         tier2RedOrReferred.push({
           student,
           tier: "red",
           tagVariant: "red",
-          badgeText: isCounsellorReferral
-            ? "Referred by mentor"
-            : "Multi-layer escalation",
-          reasons: result.reasons,
+          badgeText,
+          reasons,
           suggestions,
           outcome,
+          hasCallback,
+          directMessage: messageByStudent.get(student.id) || "",
           overallSort: result.overall,
         });
         addedIds.add(student.id);
@@ -183,6 +225,8 @@ export default function CounsellorQueue() {
           reasons: result.reasons,
           suggestions,
           outcome,
+          hasCallback: false,
+          directMessage: messageByStudent.get(student.id) || "",
           overallSort: result.overall,
         });
         addedIds.add(student.id);
@@ -193,15 +237,38 @@ export default function CounsellorQueue() {
     tier3EscalatedAmber.sort((a, b) => (b.overallSort || 0) - (a.overallSort || 0));
 
     return [...tier1Crisis, ...tier2RedOrReferred, ...tier3EscalatedAmber];
-  }, [currentWeek, crisisEvents, mentorOutcomes, checkIns, consentByStudent]);
+  }, [
+    currentWeek,
+    crisisEvents,
+    mentorOutcomes,
+    checkIns,
+    consentByStudent,
+    supportRequests,
+    studentMessages,
+  ]);
 
   const counts = useMemo(() => {
-    const out = { crisis: 0, red: 0, amber: 0 };
+    const out = { all: queueItems.length, crisis: 0, red: 0, amber: 0 };
     for (const item of queueItems) {
       out[item.tier] = (out[item.tier] || 0) + 1;
     }
     return out;
   }, [queueItems]);
+
+  const filteredItems = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    return queueItems.filter((item) => {
+      if (tierFilter !== "all" && item.tier !== tierFilter) return false;
+      if (!q) return true;
+      const mentorName = mentorMap.get(item.student.mentorId)?.name || "";
+      return (
+        item.student.name.toLowerCase().includes(q) ||
+        item.student.id.toLowerCase().includes(q) ||
+        item.student.branch.toLowerCase().includes(q) ||
+        mentorName.toLowerCase().includes(q)
+      );
+    });
+  }, [queueItems, tierFilter, searchQuery, mentorMap]);
 
   function handleBookSlot(studentId) {
     const key = `${studentId}:${currentWeek}`;
@@ -268,6 +335,75 @@ export default function CounsellorQueue() {
         </div>
       ) : null}
 
+      {/* Filter chips + Search */}
+      {queueItems.length > 0 ? (
+        <Card>
+          <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+            <div
+              role="group"
+              aria-label="Filter queue by priority tier"
+              className="flex flex-wrap items-center gap-2"
+            >
+              {QUEUE_FILTERS.map((opt) => {
+                const active = tierFilter === opt.key;
+                return (
+                  <button
+                    key={opt.key}
+                    type="button"
+                    aria-pressed={active}
+                    onClick={() => setTierFilter(opt.key)}
+                    className={`min-h-[38px] rounded-full border px-3.5 py-1.5 text-xs font-semibold inline-flex items-center gap-2 transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-[#111111] ${
+                      active
+                        ? "bg-[#111111] border-[#111111] text-white shadow-sm"
+                        : "bg-[#F3F3F0] border-black/[0.06] text-[#5E5E64] hover:bg-[#EAEAE5] hover:text-[#111111]"
+                    }`}
+                  >
+                    <span>{opt.label}</span>
+                    <span
+                      className={`rounded-full px-1.5 py-0.5 font-mono text-[10px] tabular-nums ${
+                        active
+                          ? "bg-[#F7FAD2] text-[#111111]"
+                          : "bg-white text-[#5E5E64]"
+                      }`}
+                    >
+                      {counts[opt.key] || 0}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+
+            <div className="relative w-full md:w-80 shrink-0">
+              <label htmlFor="counsellor-search" className="sr-only">
+                Search queue by student name, ID, branch, or mentor
+              </label>
+              <Search
+                className="h-4 w-4 text-[#5E5E64] absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none"
+                aria-hidden="true"
+              />
+              <input
+                id="counsellor-search"
+                type="search"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Search student, ID, branch, or mentor"
+                className="w-full min-h-[40px] rounded-full border border-black/15 bg-[#F8F8F6] pl-10 pr-9 py-1.5 text-sm text-[#111111] placeholder:text-[#5E5E64]/65 focus:border-[#111111] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#111111]/10"
+              />
+              {searchQuery ? (
+                <button
+                  type="button"
+                  aria-label="Clear search"
+                  onClick={() => setSearchQuery("")}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 rounded-full p-1 text-[#5E5E64] hover:text-[#111111] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#111111]"
+                >
+                  <X className="h-3.5 w-3.5" aria-hidden="true" />
+                </button>
+              ) : null}
+            </div>
+          </div>
+        </Card>
+      ) : null}
+
       {/* Queue list */}
       {queueItems.length === 0 ? (
         <Card title="Queue clear">
@@ -276,11 +412,35 @@ export default function CounsellorQueue() {
             {currentWeek}.
           </p>
         </Card>
+      ) : filteredItems.length === 0 ? (
+        <Card title="No matching students">
+          <p className="text-sm text-[#5E5E64]">
+            No queue entries match your current filter or search.
+          </p>
+          <button
+            type="button"
+            onClick={() => {
+              setTierFilter("all");
+              setSearchQuery("");
+            }}
+            className="drishti-pill-ghost mt-3 px-4 py-1.5 text-xs font-semibold focus:outline-none focus-visible:ring-2 focus-visible:ring-[#111111]"
+          >
+            Show full queue
+          </button>
+        </Card>
       ) : (
         <div className="flex flex-col gap-3.5">
-          {queueItems.map((item) => {
-            const { student, tagVariant, badgeText, reasons, suggestions, outcome } =
-              item;
+          {filteredItems.map((item) => {
+            const {
+              student,
+              tagVariant,
+              badgeText,
+              reasons,
+              suggestions,
+              outcome,
+              hasCallback,
+              directMessage,
+            } = item;
             const mentor = mentorMap.get(student.mentorId);
             const bookingKey = `${student.id}:${currentWeek}`;
             const booked = bookings[bookingKey];
@@ -301,7 +461,21 @@ export default function CounsellorQueue() {
                       <span className="rounded-full bg-[#F3F3F0] border border-black/[0.06] px-2.5 py-0.5 font-mono text-[11px] font-medium text-[#5E5E64]">
                         {badgeText}
                       </span>
+                      {hasCallback && badgeText !== "Student requested callback" ? (
+                        <span className="rounded-full bg-[#F7FAD2] border border-black/10 px-2.5 py-0.5 font-mono text-[11px] font-semibold text-[#111111]">
+                          Callback requested
+                        </span>
+                      ) : null}
                     </div>
+
+                    {directMessage ? (
+                      <div className="rounded-2xl border border-[#991B1B]/20 bg-[#FEECEC] px-3.5 py-2 text-xs text-[#111111]">
+                        <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.08em] text-[#991B1B] mr-2">
+                          Student note:
+                        </span>
+                        <span>&ldquo;{directMessage}&rdquo;</span>
+                      </div>
+                    ) : null}
 
                     <p className="text-xs text-[#5E5E64]">
                       Year {student.year} {student.branch} · Mentor:{" "}
