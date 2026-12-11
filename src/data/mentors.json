@@ -1,7 +1,27 @@
 [
-  { "id": "M01", "name": "Mrs. Lakshmi Rao", "department": "CSE" },
-  { "id": "M02", "name": "Mr. Srinivas Kulkarni", "department": "ECE" },
-  { "id": "M03", "name": "Dr. Ananya Sharma", "department": "IT" },
-  { "id": "M04", "name": "Mr. Karthik Reddy", "department": "EEE" },
-  { "id": "M05", "name": "Mrs. Padma Nair", "department": "MECH" }
+  {
+    "id": "M01",
+    "name": "Mrs. Lakshmi Rao",
+    "department": "CSE"
+  },
+  {
+    "id": "M02",
+    "name": "Mr. Srinivas Kulkarni",
+    "department": "ECE"
+  },
+  {
+    "id": "M03",
+    "name": "Dr. Ananya Sharma",
+    "department": "IT"
+  },
+  {
+    "id": "M04",
+    "name": "Mr. Karthik Reddy",
+    "department": "AIML"
+  },
+  {
+    "id": "M05",
+    "name": "Mrs. Padma Nair",
+    "department": "CSD"
+  }
 ]

@@ -1,4 +1,5 @@
 import React, { createContext, useContext, useEffect, useState } from "react";
+import { getStudent } from "../engine/scoring";
 
 const DEFAULT_CONSENT = {
   academic: true,
@@ -73,8 +74,10 @@ export function WeekProvider({ children }) {
 
   useEffect(() => {
     safeWriteJson(STORAGE_KEYS.consent, consentByStudent);
-    if (consentByStudent["DEMO-017"]) {
-      safeWriteJson("drishti_consent_DEMO-017", consentByStudent["DEMO-017"]);
+    for (const [sid, consent] of Object.entries(consentByStudent)) {
+      if (consent) {
+        safeWriteJson(`drishti_consent_${sid}`, consent);
+      }
     }
   }, [consentByStudent]);
 
@@ -96,13 +99,22 @@ export function WeekProvider({ children }) {
   }
 
   function getConsent(studentId = "DEMO-017") {
-    return consentByStudent[studentId] || DEFAULT_CONSENT;
+    if (consentByStudent[studentId]) {
+      return consentByStudent[studentId];
+    }
+    const perStudent = safeReadJson(`drishti_consent_${studentId}`, null);
+    if (perStudent && typeof perStudent === "object") {
+      return { ...DEFAULT_CONSENT, ...perStudent };
+    }
+    const baseConsent = getStudent(studentId)?.consent;
+    return baseConsent ? { ...DEFAULT_CONSENT, ...baseConsent } : DEFAULT_CONSENT;
   }
 
   function saveConsent(studentId, nextConsent) {
+    const baseConsent = getStudent(studentId)?.consent || DEFAULT_CONSENT;
     setConsentByStudent((prev) => ({
       ...prev,
-      [studentId]: { ...DEFAULT_CONSENT, ...nextConsent },
+      [studentId]: { ...DEFAULT_CONSENT, ...baseConsent, ...nextConsent },
     }));
   }
 

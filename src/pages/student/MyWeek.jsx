@@ -583,19 +583,21 @@ export default function MyWeek({
 
   if (!student) {
     return (
-      <div className="min-h-screen bg-slate-50 text-slate-900 flex flex-col">
-        <main className="flex-1 w-full max-w-[400px] mx-auto px-4 py-8 flex flex-col items-center justify-center text-center gap-2">
-          <p className="text-base font-semibold text-slate-900">
-            Student record not found
-          </p>
-          <p className="text-xs text-slate-600">
-            Select a student profile from the simulated dataset to view this
-            week.
-          </p>
+      <div className="min-h-screen bg-[#ECECE9] text-[#111111] flex flex-col">
+        <main className="flex-1 w-full max-w-[480px] mx-auto px-4 py-8 flex flex-col items-center justify-center text-center gap-2">
+          <div className="drishti-shell p-8 w-full">
+            <p className="text-lg font-medium tracking-[-0.02em] text-[#111111]">
+              Student record not found
+            </p>
+            <p className="text-xs text-[#5E5E64] mt-1">
+              Select a student profile from the simulated dataset to view this
+              week.
+            </p>
+          </div>
         </main>
         {showFooter ? (
-          <footer className="w-full max-w-[400px] mx-auto px-4 py-4 text-center">
-            <p className="text-[11px] text-slate-500">
+          <footer className="w-full max-w-[480px] mx-auto px-4 py-4 text-center">
+            <p className="font-mono text-[11px] uppercase tracking-[0.08em] text-[#5E5E64]">
               Prototype · simulated data · no real student information
             </p>
           </footer>
@@ -605,46 +607,71 @@ export default function MyWeek({
   }
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900 flex flex-col">
+    <div className={showFooter ? "min-h-screen bg-[#ECECE9] text-[#111111] flex flex-col" : "text-[#111111] flex flex-col"}>
       {inRouter ? <RouterBridge navigateRef={navigateRef} /> : null}
 
-      <main className="flex-1 w-full max-w-[400px] mx-auto px-4 py-5 flex flex-col gap-4">
-        {/* Header */}
-        <header className="flex flex-wrap items-center justify-between gap-2">
-          <div className="min-w-0">
-            <p className="text-xs font-semibold uppercase tracking-wider text-teal-800">
-              Drishti · Week {currentWeek}
+      <main className="flex-1 w-full max-w-[1160px] mx-auto px-3 sm:px-5 py-4 flex flex-col gap-5">
+        {/* Top Hero Shell */}
+        <section className="drishti-shell p-6 sm:p-8 flex flex-col md:flex-row md:items-end md:justify-between gap-5">
+          <div className="min-w-0 max-w-xl">
+            <p className="drishti-eyebrow">
+              01 · PERSONAL RHYTHM · WEEK {String(currentWeek).padStart(2, "0")}
             </p>
-            <h1 className="text-xl font-semibold text-slate-900 mt-0.5">
+            <h1 className="text-3xl sm:text-4xl font-medium tracking-[-0.035em] text-[#111111] mt-2 leading-[1.04]">
               My Week
             </h1>
-          </div>
-          <div className="text-right shrink-0 rounded-xl bg-white border border-slate-200 px-3 py-1.5">
-            <p className="text-xs font-medium text-slate-900">{student.name}</p>
-            <p className="text-[11px] text-slate-500">
-              {student.id} · {formatYearOrdinal(student.year)} Yr{" "}
-              {student.branch}
+            <p className="text-[14px] text-[#5E5E64] mt-2.5 leading-relaxed">
+              {currentWeek === 1
+                ? "Week 1 records your starting rhythm. In the coming weeks, Drishti compares each week only with your own usual."
+                : `Here is a clear look at your Week ${currentWeek} against your own usual rhythm from prior weeks. Only the layers you chose to share appear below.`}
             </p>
           </div>
-        </header>
+
+          <div className="flex flex-col sm:flex-row md:flex-col items-stretch sm:items-center md:items-end gap-3 shrink-0">
+            <div className="rounded-2xl bg-white border border-black/[0.08] px-4 py-2.5 text-left md:text-right shadow-[0_8px_24px_rgba(17,17,17,0.03)]">
+              <p className="text-sm font-semibold text-[#111111]">{student.name}</p>
+              <p className="font-mono text-[11px] text-[#5E5E64] mt-0.5">
+                {student.id} · {formatYearOrdinal(student.year)} YR{" "}
+                {student.branch}
+              </p>
+            </div>
+            {(typeof onOpenCheckIn === "function" || inRouter) && (
+              <button
+                type="button"
+                onClick={handleGoCheckIn}
+                className="drishti-pill-dark min-h-[44px] pl-5 pr-2 py-2 text-[13px] font-medium inline-flex items-center justify-between gap-3 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#111111] focus-visible:ring-offset-2"
+              >
+                <span>Take Week {currentWeek} check-in (45 sec)</span>
+                <span className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-[#F7FAD2] text-[#111111]">
+                  <ChevronRight className="h-4 w-4" aria-hidden="true" />
+                </span>
+              </button>
+            )}
+          </div>
+        </section>
 
         {/* Immediate calm support banner when urgentHelp is active */}
         {weekData.urgentHelp ? (
           <section
             aria-label="Immediate support available"
-            className="rounded-2xl bg-red-50/70 border border-red-200 p-4 shadow-sm flex flex-col gap-2.5"
+            className="rounded-[24px] bg-[#141417] border border-white/10 text-white p-5 sm:p-6 shadow-[0_18px_48px_rgba(17,17,17,0.14)] flex flex-col md:flex-row md:items-center md:justify-between gap-4"
           >
-            <p className="text-sm font-semibold text-slate-900">
-              You asked to talk to someone in Week {currentWeek}.
-            </p>
-            <p className="text-xs text-slate-700 leading-relaxed">
-              Your campus counsellor is notified. You can also call Tele-MANAS
-              14416 anytime for free, confidential support.
-            </p>
-            <div className="flex flex-col gap-2 pt-0.5">
+            <div>
+              <p className="font-mono text-[10px] uppercase tracking-[0.12em] text-[#F7FAD2]">
+                IMMEDIATE SUPPORT ACTIVE
+              </p>
+              <p className="text-base font-medium text-white mt-1">
+                You asked to talk to someone in Week {currentWeek}.
+              </p>
+              <p className="text-xs text-white/75 mt-1 leading-relaxed">
+                Your campus counsellor is notified. You can also call Tele-MANAS
+                14416 anytime for free, confidential support.
+              </p>
+            </div>
+            <div className="flex flex-wrap items-center gap-2.5 shrink-0">
               <a
                 href="tel:14416"
-                className="min-h-[42px] rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-xs font-semibold px-3.5 py-2 inline-flex items-center justify-center gap-1.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-700"
+                className="drishti-pill-butter min-h-[42px] px-4 py-2 text-xs font-semibold inline-flex items-center justify-center gap-1.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#F7FAD2]"
               >
                 <PhoneCall className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>Call Tele-MANAS 14416</span>
@@ -652,7 +679,7 @@ export default function MyWeek({
               <button
                 type="button"
                 onClick={handleGoCrisis}
-                className="min-h-[42px] rounded-xl bg-white hover:bg-slate-50 border border-slate-300 text-slate-900 text-xs font-semibold px-3.5 py-2 inline-flex items-center justify-center gap-1.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-700"
+                className="min-h-[42px] rounded-full bg-white/10 hover:bg-white/20 border border-white/15 text-white text-xs font-medium px-4 py-2 inline-flex items-center justify-center gap-1.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-white"
               >
                 <span>Open urgent support screen</span>
               </button>
@@ -660,215 +687,210 @@ export default function MyWeek({
           </section>
         ) : null}
 
-        {/* Intro reassurance (factual, zero labels, zero scores) */}
-        <section className="rounded-2xl bg-white border border-slate-200 p-4 shadow-sm">
-          <p className="text-sm text-slate-700 leading-relaxed">
-            {currentWeek === 1
-              ? "Week 1 records your starting rhythm. In the coming weeks, Drishti compares each week only with your own usual."
-              : `Here is a clear look at your Week ${currentWeek} against your own usual rhythm from prior weeks. Only the layers you chose to share appear below.`}
-          </p>
-          {(typeof onOpenCheckIn === "function" || inRouter) && (
-            <button
-              type="button"
-              onClick={handleGoCheckIn}
-              className="mt-3 w-full min-h-[44px] rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-sm font-semibold px-4 py-2 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 focus-visible:ring-offset-2"
-            >
-              Take Week {currentWeek} check-in (45 sec)
-            </button>
-          )}
-        </section>
+        {/* Bento Grid: Left Consented Layers, Right Support + Sharing */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+          <div className="lg:col-span-7 flex flex-col gap-4">
+            {layersToShow.length === 0 ? (
+              <section className="drishti-card p-6 text-center">
+                <p className="text-base font-medium text-[#111111]">
+                  All sharing layers are currently paused.
+                </p>
+                <p className="text-xs text-[#5E5E64] mt-1.5">
+                  Turn on any layer in Consent settings whenever you want Drishti
+                  to track your personal rhythm.
+                </p>
+              </section>
+            ) : (
+              layersToShow.map(({ key, title, Icon, items }, idx) => (
+                <section
+                  key={key}
+                  aria-label={title}
+                  className="drishti-card p-5 flex flex-col gap-3"
+                >
+                  <div className="flex items-center justify-between gap-3">
+                    <div className="flex items-center gap-2.5">
+                      <span className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-[#F7FAD2] border border-black/[0.08] text-[#111111]">
+                        <Icon className="h-4 w-4" aria-hidden="true" />
+                      </span>
+                      <h2 className="text-base font-medium tracking-[-0.02em] text-[#111111]">
+                        {title}
+                      </h2>
+                    </div>
+                    <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-[#5E5E64]">
+                      0{idx + 1} · LAYER
+                    </span>
+                  </div>
 
-        {/* Consented signals compared with her own usual */}
-        {layersToShow.length === 0 ? (
-          <section className="rounded-2xl bg-white border border-slate-200 p-5 text-center">
-            <p className="text-sm font-medium text-slate-800">
-              All sharing layers are currently paused.
-            </p>
-            <p className="text-xs text-slate-500 mt-1">
-              Turn on any layer in Consent settings whenever you want Drishti to
-              track your personal rhythm.
-            </p>
-          </section>
-        ) : (
-          <div className="flex flex-col gap-3">
-            {layersToShow.map(({ key, title, Icon, items }) => (
+                  <div className="flex flex-col gap-2">
+                    {items.map((item) => (
+                      <StatChange
+                        key={item.id}
+                        label={item.label}
+                        current={item.current}
+                        usual={item.usual}
+                        text={item.text}
+                        direction={item.direction}
+                      />
+                    ))}
+                  </div>
+                </section>
+              ))
+            )}
+          </div>
+
+          <div className="lg:col-span-5 flex flex-col gap-4">
+            {/* Gentle optional next steps */}
+            {nextSteps.length > 0 && (
               <section
-                key={key}
-                aria-label={title}
-                className="rounded-2xl bg-white border border-slate-200 p-4 shadow-sm flex flex-col gap-2.5"
+                aria-label="Helpful next steps"
+                className="rounded-[24px] bg-[#F7FAD2] border border-black/[0.08] p-5 shadow-[0_16px_40px_rgba(17,17,17,0.05)] flex flex-col gap-3"
               >
-                <div className="flex items-center gap-2 text-slate-800">
-                  <span className="inline-flex h-7 w-7 items-center justify-center rounded-lg bg-teal-50 text-teal-800">
-                    <Icon className="h-4 w-4" aria-hidden="true" />
-                  </span>
-                  <h2 className="text-sm font-semibold">{title}</h2>
+                <div>
+                  <p className="font-mono text-[10px] uppercase tracking-[0.12em] text-[#5E5E64]">
+                    OPTIONAL SUPPORT
+                  </p>
+                  <h2 className="text-base font-medium tracking-[-0.02em] text-[#111111] mt-1">
+                    Options if you&apos;d like a hand
+                  </h2>
+                  <p className="text-xs text-[#5E5E64] mt-0.5">
+                    Pick anything that feels useful right now—no pressure.
+                  </p>
                 </div>
 
-                <div className="flex flex-col gap-2">
-                  {items.map((item) => (
-                    <StatChange
-                      key={item.id}
-                      label={item.label}
-                      current={item.current}
-                      usual={item.usual}
-                      text={item.text}
-                      direction={item.direction}
-                    />
-                  ))}
+                <div className="flex flex-col gap-2.5">
+                  {nextSteps.map((step) => {
+                    const done = Boolean(requestedHelp[step.key]);
+                    const StepIcon = step.Icon;
+                    return (
+                      <div
+                        key={step.key}
+                        className="rounded-2xl border border-black/[0.08] bg-white p-3.5"
+                      >
+                        <div className="flex items-start gap-2.5">
+                          <span className="mt-0.5 inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#F8F8F6] border border-black/[0.08] text-[#111111]">
+                            <StepIcon className="h-4 w-4" aria-hidden="true" />
+                          </span>
+                          <div>
+                            <p className="text-sm font-semibold text-[#111111]">
+                              {step.title}
+                            </p>
+                            <p className="text-xs text-[#5E5E64] mt-0.5 leading-relaxed">
+                              {step.subtitle}
+                            </p>
+                          </div>
+                        </div>
+
+                        {done ? (
+                          <div
+                            role="status"
+                            className="mt-2.5 rounded-xl bg-[#E9F3EC] border border-[#14532D]/15 px-3 py-2 text-xs text-[#14532D] flex items-start gap-1.5"
+                          >
+                            <Check
+                              className="h-4 w-4 text-[#14532D] shrink-0 mt-0.5"
+                              aria-hidden="true"
+                            />
+                            <span>{step.confirmation}</span>
+                          </div>
+                        ) : (
+                          <button
+                            type="button"
+                            onClick={() => handleNextStepClick(step)}
+                            className="drishti-pill-dark mt-3 w-full min-h-[40px] px-4 py-2 text-xs font-medium inline-flex items-center justify-center gap-1.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#111111]"
+                          >
+                            <span>{step.title}</span>
+                            <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
+                          </button>
+                        )}
+                      </div>
+                    );
+                  })}
                 </div>
               </section>
-            ))}
-          </div>
-        )}
+            )}
 
-        {/* Gentle optional next steps */}
-        {nextSteps.length > 0 && (
-          <section
-            aria-label="Helpful next steps"
-            className="rounded-2xl bg-white border border-slate-200 p-4 shadow-sm flex flex-col gap-2.5"
-          >
-            <div>
-              <h2 className="text-sm font-semibold text-slate-900">
-                Options if you&apos;d like a hand
-              </h2>
-              <p className="text-xs text-slate-500 mt-0.5">
-                Pick anything that feels useful right now—no pressure.
-              </p>
-            </div>
-
-            <div className="flex flex-col gap-2">
-              {nextSteps.map((step) => {
-                const done = Boolean(requestedHelp[step.key]);
-                const StepIcon = step.Icon;
-                return (
-                  <div
-                    key={step.key}
-                    className="rounded-xl border border-slate-200 bg-slate-50/80 p-3"
-                  >
-                    <div className="flex items-start justify-between gap-3">
-                      <div className="flex items-start gap-2.5">
-                        <span className="mt-0.5 inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-white border border-slate-200 text-teal-800">
-                          <StepIcon className="h-4 w-4" aria-hidden="true" />
-                        </span>
-                        <div>
-                          <p className="text-sm font-semibold text-slate-900">
-                            {step.title}
-                          </p>
-                          <p className="text-xs text-slate-600 mt-0.5 leading-relaxed">
-                            {step.subtitle}
-                          </p>
-                        </div>
-                      </div>
-                    </div>
-
-                    {done ? (
-                      <div
-                        role="status"
-                        className="mt-2.5 rounded-lg bg-teal-50 border border-teal-200 px-3 py-2 text-xs text-teal-900 flex items-start gap-1.5"
-                      >
-                        <Check
-                          className="h-4 w-4 text-teal-700 shrink-0 mt-0.5"
-                          aria-hidden="true"
-                        />
-                        <span>{step.confirmation}</span>
-                      </div>
-                    ) : (
-                      <button
-                        type="button"
-                        onClick={() => handleNextStepClick(step)}
-                        className="mt-2.5 w-full min-h-[44px] rounded-lg bg-white hover:bg-teal-50 border border-teal-700/40 text-teal-900 text-xs font-semibold px-3 py-2 inline-flex items-center justify-center gap-1 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-700"
-                      >
-                        <span>{step.title}</span>
-                        <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
-                      </button>
-                    )}
-                  </div>
-                );
-              })}
-            </div>
-          </section>
-        )}
-
-        {/* What Drishti shares with your mentor + link to Consent settings */}
-        <section
-          aria-label="What Drishti shares with your mentor"
-          className="rounded-2xl bg-white border border-slate-200 p-4 shadow-sm flex flex-col gap-3"
-        >
-          <div className="flex items-start gap-2.5">
-            <ShieldCheck
-              className="h-4 w-4 text-teal-800 shrink-0 mt-0.5"
-              aria-hidden="true"
-            />
-            <div>
-              <h2 className="text-sm font-semibold text-slate-900">
-                What Drishti shares with your mentor
-              </h2>
-              <p className="text-xs text-slate-600 mt-0.5 leading-relaxed">
-                {student.mentorName || "Mrs. Lakshmi Rao"} only sees patterns
-                across your active layers—never raw private notes or anything
-                you switched off.
-              </p>
-            </div>
-          </div>
-
-          {activeLayerNames.length > 0 ? (
-            <ul className="flex flex-col gap-1.5">
-              {activeLayerNames.map(({ key, label, summary, Icon }) => (
-                <li
-                  key={key}
-                  className="flex items-start gap-2 rounded-xl bg-slate-50 border border-slate-200 px-3 py-2 text-xs"
-                >
-                  <Icon
-                    className="h-3.5 w-3.5 text-teal-800 shrink-0 mt-0.5"
-                    aria-hidden="true"
-                  />
-                  <div>
-                    <span className="font-semibold text-slate-800">{label}:</span>{" "}
-                    <span className="text-slate-600">{summary}</span>
-                  </div>
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <p className="text-xs text-slate-600 rounded-xl bg-slate-50 border border-slate-200 px-3 py-2">
-              No layers are currently shared with your mentor.
-            </p>
-          )}
-
-          {inRouter && typeof onOpenConsent !== "function" ? (
-            <Link
-              to="/student/consent"
-              className="min-h-[44px] rounded-xl border border-slate-300 bg-white hover:bg-slate-100 text-slate-800 text-xs font-semibold px-3.5 py-2 inline-flex items-center justify-center gap-1.5 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-700"
+            {/* What Drishti shares with your mentor + link to Consent settings */}
+            <section
+              aria-label="What Drishti shares with your mentor"
+              className="drishti-card p-5 flex flex-col gap-3"
             >
-              <Settings className="h-3.5 w-3.5 text-teal-800" aria-hidden="true" />
-              <span>Manage consent settings</span>
-            </Link>
-          ) : (
+              <div className="flex items-start gap-2.5">
+                <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#E9F3EC] text-[#14532D]">
+                  <ShieldCheck className="h-4 w-4" aria-hidden="true" />
+                </span>
+                <div>
+                  <h2 className="text-sm font-semibold text-[#111111]">
+                    What Drishti shares with your mentor
+                  </h2>
+                  <p className="text-xs text-[#5E5E64] mt-0.5 leading-relaxed">
+                    {student.mentorName || "Your faculty mentor"} only sees
+                    patterns across your active layers—never raw private notes
+                    or anything you switched off.
+                  </p>
+                </div>
+              </div>
+
+              {activeLayerNames.length > 0 ? (
+                <ul className="flex flex-col gap-1.5">
+                  {activeLayerNames.map(({ key, label, summary, Icon }) => (
+                    <li
+                      key={key}
+                      className="flex items-start gap-2 rounded-2xl bg-[#F8F8F6] border border-black/[0.06] px-3 py-2 text-xs"
+                    >
+                      <Icon
+                        className="h-3.5 w-3.5 text-[#111111] shrink-0 mt-0.5"
+                        aria-hidden="true"
+                      />
+                      <div>
+                        <span className="font-semibold text-[#111111]">
+                          {label}:
+                        </span>{" "}
+                        <span className="text-[#5E5E64]">{summary}</span>
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="text-xs text-[#5E5E64] rounded-2xl bg-[#F8F8F6] border border-black/[0.06] px-3 py-2">
+                  No layers are currently shared with your mentor.
+                </p>
+              )}
+
+              {inRouter && typeof onOpenConsent !== "function" ? (
+                <Link
+                  to="/student/consent"
+                  className="drishti-pill-ghost min-h-[42px] px-4 py-2 text-xs font-semibold inline-flex items-center justify-center gap-1.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#111111]"
+                >
+                  <Settings className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>Manage consent settings</span>
+                </Link>
+              ) : (
+                <button
+                  type="button"
+                  onClick={handleGoConsent}
+                  className="drishti-pill-ghost min-h-[42px] px-4 py-2 text-xs font-semibold inline-flex items-center justify-center gap-1.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#111111]"
+                >
+                  <Settings className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>Manage consent settings</span>
+                </button>
+              )}
+            </section>
+
+            {/* Quiet urgent help option */}
             <button
               type="button"
-              onClick={handleGoConsent}
-              className="min-h-[44px] rounded-xl border border-slate-300 bg-white hover:bg-slate-100 text-slate-800 text-xs font-semibold px-3.5 py-2 inline-flex items-center justify-center gap-1.5 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-700"
+              onClick={handleGoCrisis}
+              className="w-full min-h-[48px] rounded-full border border-black/15 bg-white hover:bg-[#FEECEC] hover:border-[#991B1B]/30 hover:text-[#991B1B] text-[#111111] px-5 py-2.5 text-sm font-semibold inline-flex items-center justify-center gap-2 shadow-[0_6px_20px_rgba(17,17,17,0.04)] transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#111111]"
             >
-              <Settings className="h-3.5 w-3.5 text-teal-800" aria-hidden="true" />
-              <span>Manage consent settings</span>
+              <PhoneCall className="h-4 w-4 shrink-0" aria-hidden="true" />
+              <span>I need to talk to someone now</span>
             </button>
-          )}
-        </section>
-
-        {/* Quiet urgent help option */}
-        <button
-          type="button"
-          onClick={handleGoCrisis}
-          className="w-full min-h-[44px] rounded-2xl border border-teal-700/35 bg-white hover:bg-teal-50/60 text-teal-900 px-4 py-2.5 text-sm font-semibold inline-flex items-center justify-center gap-2 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-700"
-        >
-          <PhoneCall className="h-4 w-4 text-teal-700 shrink-0" aria-hidden="true" />
-          <span>I need to talk to someone now</span>
-        </button>
+          </div>
+        </div>
       </main>
 
       {showFooter ? (
-        <footer className="w-full max-w-[400px] mx-auto px-4 py-4 text-center">
-          <p className="text-[11px] text-slate-500">
+        <footer className="w-full max-w-[1160px] mx-auto px-4 py-4 text-center">
+          <p className="font-mono text-[11px] uppercase tracking-[0.08em] text-[#5E5E64]">
             Prototype · simulated data · no real student information
           </p>
         </footer>

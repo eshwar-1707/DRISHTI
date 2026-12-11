@@ -72,7 +72,7 @@ function buildPriyaReddy() {
     { week: 6, attendancePct: 60, submissionsMissed: 1, midMarkPct: null, lmsLogins: 3, libraryVisits: 1, feesOverdueDays: 0, worryChips: ["Exams", "Placements"], who5: 40, sleepHrs: 4.5, someoneToTalk: false, checkinSkipped: false, urgentHelp: false },
     { week: 7, attendancePct: 56, submissionsMissed: 1, midMarkPct: null, lmsLogins: 2, libraryVisits: 1, feesOverdueDays: 0, worryChips: null, who5: null, sleepHrs: null, someoneToTalk: null, checkinSkipped: true, urgentHelp: false },
     { week: 8, attendancePct: 52, submissionsMissed: 2, midMarkPct: 60, lmsLogins: 2, libraryVisits: 0, feesOverdueDays: 0, worryChips: ["Exams", "Homesickness"], who5: 32, sleepHrs: 4.0, someoneToTalk: false, checkinSkipped: false, urgentHelp: false },
-    { week: 9, attendancePct: 48, submissionsMissed: 2, midMarkPct: null, lmsLogins: 1, libraryVisits: 0, feesOverdueDays: 0, worryChips: ["Exams", "Health"], who5: 28, sleepHrs: 4.0, someoneToTalk: false, checkinSkipped: false, urgentHelp: false },
+    { week: 9, attendancePct: 30, submissionsMissed: 2, midMarkPct: null, lmsLogins: 1, libraryVisits: 0, feesOverdueDays: 0, worryChips: ["Exams", "Health"], who5: 24, sleepHrs: 4.0, someoneToTalk: false, checkinSkipped: false, urgentHelp: false },
     { week: 10, attendancePct: 68, submissionsMissed: 0, midMarkPct: null, lmsLogins: 4, libraryVisits: 2, feesOverdueDays: 0, worryChips: ["Exams"], who5: 48, sleepHrs: 5.5, someoneToTalk: true, checkinSkipped: false, urgentHelp: false },
     { week: 11, attendancePct: 78, submissionsMissed: 0, midMarkPct: null, lmsLogins: 5, libraryVisits: 2, feesOverdueDays: 0, worryChips: [], who5: 60, sleepHrs: 6.5, someoneToTalk: true, checkinSkipped: false, urgentHelp: false },
     { week: 12, attendancePct: 86, submissionsMissed: 0, midMarkPct: null, lmsLogins: 6, libraryVisits: 3, feesOverdueDays: 0, worryChips: [], who5: 68, sleepHrs: 7.0, someoneToTalk: true, checkinSkipped: false, urgentHelp: false },
@@ -171,60 +171,62 @@ function generateStudentWeeks({ story, cgpa, forcedStartWeek = null, forcedCrisi
       checkinSkipped = false;
     } else if (story === "withdrawal") {
       if (inDecline) {
-        const drop = clamp(0.10 + stepsIntoDecline * 0.14, 0.10, 0.58) * recoveryFactor;
-        attendancePct = clamp(Math.round(baseAtt * (1 - drop)), 35, 84);
-        lmsLogins = clamp(Math.round(baseLms * (1 - drop)), 1, baseLms);
+        const drop = clamp(0.10 + stepsIntoDecline * 0.16, 0.10, 0.72) * recoveryFactor;
+        attendancePct = clamp(Math.round(baseAtt * (1 - drop)), 24, 84);
+        lmsLogins = clamp(Math.round(baseLms * (1 - drop)), 0, baseLms);
         libraryVisits = clamp(Math.round(baseLib * (1 - drop)), 0, baseLib);
-        submissionsMissed = week >= 10 ? 0 : stepsIntoDecline >= 1 ? 1 : 0;
-        who5 = week >= 10 ? 52 : clamp(52 - stepsIntoDecline * 5, 24, 50);
+        submissionsMissed = week >= 10 ? 0 : stepsIntoDecline >= 2 ? 2 : stepsIntoDecline >= 1 ? 1 : 0;
+        who5 = week >= 10 ? 52 : clamp(52 - stepsIntoDecline * 7, 20, 50);
         sleepHrs = week >= 10 ? 5.5 : 4.5;
         worryChips = week >= 10 ? [] : [withdrawalChip, "Exams"];
         someoneToTalk = week >= 10 ? true : stepsIntoDecline >= 2 ? false : true;
-        if (stepsIntoDecline >= 3 && week < 10 && rng() < 0.25) {
+        if (stepsIntoDecline >= 4 && week < 10 && rng() < 0.2) {
           checkinSkipped = true;
         }
       }
       if (week === 4) midMarkPct = mid1Base;
-      if (week === 8) midMarkPct = clamp(Math.round(mid1Base * 0.74), 35, 80);
+      if (week === 8) midMarkPct = clamp(Math.round(mid1Base * 0.70), 35, 80);
     } else if (story === "financial") {
       // Fees overdue from about week 3, Money chip, then attendance drops
       if (week >= 3 && week < 10) {
         feesOverdueDays = 30 + (week - 3) * 7;
-        worryChips = ["Money"];
+        worryChips = week >= startWeek + 2 ? ["Money", "Family"] : ["Money"];
       }
       if (inDecline) {
-        const drop = clamp(0.10 + stepsIntoDecline * 0.13, 0.10, 0.52) * recoveryFactor;
-        attendancePct = clamp(Math.round(baseAtt * (1 - drop)), 38, 84);
-        submissionsMissed = week >= 10 ? 0 : stepsIntoDecline >= 1 ? 1 : 0;
-        lmsLogins = clamp(Math.round(baseLms * (1 - drop * 0.9)), 1, baseLms);
-        who5 = week >= 10 ? 54 : clamp(50 - stepsIntoDecline * 4, 28, 50);
+        const drop = clamp(0.10 + stepsIntoDecline * 0.16, 0.10, 0.70) * recoveryFactor;
+        attendancePct = clamp(Math.round(baseAtt * (1 - drop)), 25, 84);
+        submissionsMissed = week >= 10 ? 0 : stepsIntoDecline >= 2 ? 2 : stepsIntoDecline >= 1 ? 1 : 0;
+        lmsLogins = clamp(Math.round(baseLms * (1 - drop)), 0, baseLms);
+        libraryVisits = clamp(Math.round(baseLib * (1 - drop)), 0, baseLib);
+        who5 = week >= 10 ? 54 : clamp(50 - stepsIntoDecline * 7, 22, 50);
         sleepHrs = week >= 10 ? 6.0 : 4.5;
+        someoneToTalk = week >= 10 ? true : stepsIntoDecline >= 2 ? false : true;
       }
       if (week === 4) midMarkPct = mid1Base;
-      if (week === 8) midMarkPct = clamp(Math.round(mid1Base * 0.78), 38, 82);
+      if (week === 8) midMarkPct = clamp(Math.round(mid1Base * 0.72), 38, 82);
     } else if (story === "placement") {
       // 3rd/4th years only: Placements chip, WHO-5 & sleep fall, Mid-2 drops
       if (inDecline) {
-        const drop = clamp(0.10 + stepsIntoDecline * 0.13, 0.10, 0.50) * recoveryFactor;
+        const drop = clamp(0.10 + stepsIntoDecline * 0.15, 0.10, 0.68) * recoveryFactor;
         worryChips = week >= 10 ? [] : ["Placements", "Exams"];
-        who5 = week >= 10 ? 56 : clamp(50 - stepsIntoDecline * 4, 24, 50);
+        who5 = week >= 10 ? 56 : clamp(50 - stepsIntoDecline * 7, 20, 50);
         sleepHrs = week >= 10 ? 6.0 : 4.5;
-        attendancePct = clamp(Math.round(baseAtt * (1 - drop)), 44, 84);
-        submissionsMissed = week >= 10 ? 0 : stepsIntoDecline >= 1 ? 1 : 0;
-        lmsLogins = clamp(Math.round(baseLms * (1 - drop)), 1, baseLms);
+        attendancePct = clamp(Math.round(baseAtt * (1 - drop)), 28, 84);
+        submissionsMissed = week >= 10 ? 0 : stepsIntoDecline >= 2 ? 2 : stepsIntoDecline >= 1 ? 1 : 0;
+        lmsLogins = clamp(Math.round(baseLms * (1 - drop)), 0, baseLms);
         libraryVisits = clamp(Math.round(baseLib * (1 - drop)), 0, baseLib);
         someoneToTalk = week >= 10 ? true : stepsIntoDecline >= 2 ? false : true;
       }
       if (week === 4) midMarkPct = mid1Base;
-      if (week === 8) midMarkPct = clamp(Math.round(mid1Base * 0.70), 34, 78);
+      if (week === 8) midMarkPct = clamp(Math.round(mid1Base * 0.68), 34, 78);
     } else if (story === "crisis") {
       if (inDecline) {
-        const drop = clamp(0.14 + stepsIntoDecline * 0.15, 0.14, 0.62) * recoveryFactor;
-        attendancePct = clamp(Math.round(baseAtt * (1 - drop)), 34, 82);
-        submissionsMissed = week >= 10 ? 0 : randInt(1, 2);
-        lmsLogins = clamp(Math.round(baseLms * (1 - drop)), 1, baseLms);
+        const drop = clamp(0.16 + stepsIntoDecline * 0.17, 0.16, 0.74) * recoveryFactor;
+        attendancePct = clamp(Math.round(baseAtt * (1 - drop)), 22, 82);
+        submissionsMissed = week >= 10 ? 0 : 2;
+        lmsLogins = clamp(Math.round(baseLms * (1 - drop)), 0, baseLms);
         libraryVisits = clamp(Math.round(baseLib * (1 - drop)), 0, baseLib);
-        who5 = week >= 10 ? 54 : clamp(44 - stepsIntoDecline * 6, 16, 44);
+        who5 = week >= 10 ? 54 : clamp(44 - stepsIntoDecline * 8, 16, 44);
         sleepHrs = week >= 10 ? 6.0 : 4.0;
         someoneToTalk = week >= 10;
         worryChips = week >= 10 ? [] : ["Family", "Health"];
@@ -235,7 +237,7 @@ function generateStudentWeeks({ story, cgpa, forcedStartWeek = null, forcedCrisi
         checkinSkipped = true;
       }
       if (week === 4) midMarkPct = mid1Base;
-      if (week === 8) midMarkPct = clamp(Math.round(mid1Base * 0.68), 30, 74);
+      if (week === 8) midMarkPct = clamp(Math.round(mid1Base * 0.65), 30, 74);
     }
 
     prevSkipped = checkinSkipped;

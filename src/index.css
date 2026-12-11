@@ -3,7 +3,50 @@
 @tailwind utilities;
 
 @layer base {
+  html {
+    font-family: "Inter", -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", sans-serif;
+  }
+
   body {
-    @apply bg-slate-50 text-slate-900 antialiased;
+    @apply bg-[#ECECE9] text-[#111111] antialiased;
+  }
+}
+
+@layer components {
+  .drishti-shell {
+    @apply rounded-[28px] sm:rounded-[32px] bg-[#F8F8F6] border border-black/[0.06] shadow-[0_18px_60px_rgba(17,17,17,0.03)];
+  }
+
+  .drishti-card {
+    @apply rounded-[24px] bg-white border border-black/[0.08] shadow-[0_12px_36px_rgba(17,17,17,0.04)];
+  }
+
+  .drishti-eyebrow {
+    @apply font-mono text-[11px] uppercase tracking-[0.12em] text-[#5E5E64];
+  }
+
+  .drishti-pill-dark {
+    @apply rounded-full bg-[#111111] text-white hover:bg-[#242428] active:scale-[0.98] transition-all shadow-[0_6px_20px_rgba(17,17,17,0.08),0_2px_5px_rgba(17,17,17,0.04)];
+  }
+
+  .drishti-pill-butter {
+    @apply rounded-full bg-[#F7FAD2] text-[#111111] hover:bg-[#EEF2B6] active:scale-[0.98] transition-all ring-1 ring-black/[0.08] shadow-[0_4px_16px_rgba(17,17,17,0.045),0_1px_3px_rgba(17,17,17,0.025)];
+  }
+
+  .drishti-pill-ghost {
+    @apply rounded-full bg-white text-[#111111] border border-black/10 hover:bg-[#F3F3F0] active:scale-[0.98] transition-all;
+  }
+
+  .drishti-orb {
+    background:
+      radial-gradient(circle at 30% 26%, rgba(255, 255, 255, 0.96) 0%, rgba(255, 255, 255, 0.25) 36%, transparent 58%),
+      radial-gradient(circle at 72% 76%, rgba(203, 219, 245, 0.72) 0%, transparent 52%),
+      radial-gradient(circle at 26% 72%, rgba(212, 244, 255, 0.78) 0%, transparent 48%),
+      radial-gradient(circle at 66% 32%, rgba(247, 250, 210, 0.55) 0%, transparent 45%),
+      linear-gradient(145deg, #f3f6fb 0%, #dde6f5 48%, #cfd9eb 100%);
+    box-shadow:
+      inset -18px -22px 44px rgba(132, 152, 186, 0.28),
+      inset 14px 18px 34px rgba(255, 255, 255, 0.9),
+      0 26px 64px rgba(17, 17, 17, 0.09);
   }
 }

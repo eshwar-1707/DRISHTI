@@ -10,26 +10,26 @@ const VARIANT_CONFIG = {
   amber: {
     label: "Needs a check-in",
     Icon: AlertTriangle,
-    classes: "bg-amber-50 border-amber-300 text-amber-900",
-    iconClasses: "text-amber-700",
+    classes: "bg-[#F7FAD2] border-black/15 text-[#111111]",
+    iconClasses: "text-[#111111]",
   },
   red: {
     label: "Refer to counsellor",
     Icon: AlertCircle,
-    classes: "bg-red-50 border-red-300 text-red-900",
-    iconClasses: "text-red-700",
+    classes: "bg-[#FEECEC] border-[#991B1B]/20 text-[#991B1B]",
+    iconClasses: "text-[#991B1B]",
   },
   crisis: {
     label: "Urgent",
     Icon: PhoneCall,
-    classes: "bg-red-100 border-red-400 text-red-950",
-    iconClasses: "text-red-800",
+    classes: "bg-[#991B1B] border-[#991B1B] text-white",
+    iconClasses: "text-[#F7FAD2]",
   },
   steady: {
     label: "Steady",
     Icon: CheckCircle2,
-    classes: "bg-teal-50 border-teal-200 text-teal-900",
-    iconClasses: "text-teal-700",
+    classes: "bg-[#E9F3EC] border-[#14532D]/15 text-[#14532D]",
+    iconClasses: "text-[#14532D]",
   },
 };
 
@@ -39,7 +39,7 @@ export default function Tag({ variant = "steady", children, className = "" }) {
 
   return (
     <span
-      className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-semibold whitespace-nowrap ${classes} ${className}`}
+      className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-semibold tracking-[0.02em] whitespace-nowrap ${classes} ${className}`}
     >
       <Icon className={`h-3.5 w-3.5 shrink-0 ${iconClasses}`} aria-hidden="true" />
       <span>{children || label}</span>

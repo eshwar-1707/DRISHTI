@@ -2,7 +2,11 @@ import React from "react";
 import { ArrowDownRight, ArrowUpRight, Minus } from "lucide-react";
 
 function inferDirection(value, usualValue, explicitDirection) {
-  if (explicitDirection === "down" || explicitDirection === "up" || explicitDirection === "neutral") {
+  if (
+    explicitDirection === "down" ||
+    explicitDirection === "up" ||
+    explicitDirection === "neutral"
+  ) {
     return explicitDirection;
   }
   if (typeof value === "number" && typeof usualValue === "number") {
@@ -54,27 +58,27 @@ export default function StatChange({
 
   const badgeStyles =
     resolvedDirection === "down"
-      ? "bg-amber-50 border-amber-200 text-amber-800"
+      ? "bg-[#F7FAD2] border-black/15 text-[#111111]"
       : resolvedDirection === "up"
-        ? "bg-teal-50 border-teal-200 text-teal-800"
-        : "bg-slate-100 border-slate-200 text-slate-600";
+        ? "bg-[#E9F3EC] border-[#14532D]/15 text-[#14532D]"
+        : "bg-[#F3F3F0] border-black/10 text-[#5E5E64]";
 
   return (
     <div
-      className={`rounded-xl border border-slate-200 bg-slate-50/70 px-3 py-2.5 flex items-center justify-between gap-2.5 ${className}`}
+      className={`rounded-2xl border border-black/[0.08] bg-[#F8F8F6] px-3.5 py-2.5 flex items-center justify-between gap-3 ${className}`}
     >
       <div className="min-w-0">
-        <p className="text-xs font-medium text-slate-800 leading-snug">
+        <p className="text-[13px] font-medium text-[#111111] leading-snug">
           {literalText}
         </p>
         {label && formattedUsual ? (
-          <p className="text-[11px] text-slate-500 mt-0.5">
+          <p className="font-mono text-[11px] text-[#5E5E64] mt-0.5 tabular-nums">
             {label} · usual {formattedUsual}
           </p>
         ) : null}
       </div>
       <span
-        className={`inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border ${badgeStyles}`}
+        className={`inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full border ${badgeStyles}`}
         aria-label={
           resolvedDirection === "down"
             ? "Lower than usual"
