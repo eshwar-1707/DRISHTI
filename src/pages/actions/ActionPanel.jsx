@@ -22,6 +22,7 @@ import {
   getAllSupportDepartments,
   getSupportSuggestions,
 } from "../../engine/routing";
+import { applyStudentLiveState } from "../../engine/liveState";
 import {
   getMentees,
   getStudent,
@@ -58,7 +59,7 @@ export default function ActionPanel() {
   const { user } = useAuth();
   const {
     currentWeek,
-    getConsent,
+    consentByStudent,
     checkIns,
     crisisEvents,
     mentorOutcomes,
@@ -95,14 +96,15 @@ export default function ActionPanel() {
     return scopedStudents[0] || getStudent("DEMO-017") || allStudents[0];
   }, [selectedId, user, scopedStudents, allStudents]);
 
-  const student = useMemo(() => {
-    if (!rawStudent) return null;
-    const liveConsent = getConsent(rawStudent.id);
-    return {
-      ...rawStudent,
-      consent: liveConsent || rawStudent.consent,
-    };
-  }, [rawStudent, getConsent]);
+  const student = useMemo(
+    () =>
+      applyStudentLiveState(rawStudent, {
+        checkIns,
+        consentByStudent,
+        crisisEvents,
+      }),
+    [rawStudent, checkIns, consentByStudent, crisisEvents]
+  );
 
   const result = useMemo(
     () => (student ? scoreWeek(student, currentWeek) : null),
@@ -195,6 +197,7 @@ export default function ActionPanel() {
       action,
       routedTo,
       note: note.trim(),
+      senderName: user?.name || "Care Team",
     };
     recordMentorOutcome(payload);
     setSavedFeedback(payload);

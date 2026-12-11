@@ -30,6 +30,7 @@ import Card from "../../components/Card";
 import Tag from "../../components/Tag";
 import { useAuth } from "../../components/AuthContext";
 import { useWeek } from "../../components/WeekContext";
+import { applyStudentLiveState } from "../../engine/liveState";
 import { getBaseline, getStudent, scoreWeek } from "../../engine/scoring";
 
 const LAYER_META = [
@@ -104,7 +105,15 @@ export default function StudentDetail() {
   const { id = "DEMO-017" } = useParams();
   const navigate = useNavigate();
   const { user } = useAuth();
-  const { currentWeek, setCurrentWeek, getConsent, crisisEvents } = useWeek();
+  const {
+    currentWeek,
+    setCurrentWeek,
+    consentByStudent,
+    checkIns,
+    crisisEvents,
+    studentMessages,
+    supportRequests,
+  } = useWeek();
 
   // Keyboard shortcuts: Right arrow = next week, Left arrow = previous week
   useEffect(() => {
@@ -142,15 +151,34 @@ export default function StudentDetail() {
     return found;
   }, [id, user]);
 
-  // Apply live consent overrides from WeekContext so mentor view respects student privacy toggles
-  const student = useMemo(() => {
-    if (!rawStudent) return null;
-    const liveConsent = getConsent(rawStudent.id);
+  // Apply live consent, check-in, and crisis overrides from WeekContext
+  const student = useMemo(
+    () =>
+      applyStudentLiveState(rawStudent, {
+        checkIns,
+        consentByStudent,
+        crisisEvents,
+      }),
+    [rawStudent, checkIns, consentByStudent, crisisEvents]
+  );
+
+  const studentNotesAndRequests = useMemo(() => {
+    if (!student) return { checkInNote: "", messages: [], requests: [] };
+    const weekCheckIn = (checkIns || []).find(
+      (c) => c.studentId === student.id && c.week === currentWeek
+    );
+    const messages = (studentMessages || []).filter(
+      (m) => m.studentId === student.id && m.week === currentWeek
+    );
+    const requests = (supportRequests || []).filter(
+      (r) => r.studentId === student.id && r.week === currentWeek
+    );
     return {
-      ...rawStudent,
-      consent: liveConsent || rawStudent.consent,
+      checkInNote: weekCheckIn?.note || "",
+      messages,
+      requests,
     };
-  }, [rawStudent, getConsent]);
+  }, [student, checkIns, studentMessages, supportRequests, currentWeek]);
 
   const result = useMemo(
     () => (student ? scoreWeek(student, currentWeek) : null),
@@ -465,6 +493,57 @@ export default function StudentDetail() {
           </ul>
         </Card>
       </div>
+
+      {/* Student messages & support requests when present */}
+      {studentNotesAndRequests.checkInNote ||
+      studentNotesAndRequests.messages.length > 0 ||
+      studentNotesAndRequests.requests.length > 0 ? (
+        <Card
+          eyebrow={`WEEK ${String(currentWeek).padStart(2, "0")} · STUDENT VOICE`}
+          title="Messages & support requests from student"
+          subtitle="Shared directly from check-in, urgent help, or My Week options"
+        >
+          <div className="flex flex-col gap-2.5">
+            {studentNotesAndRequests.checkInNote ? (
+              <div className="rounded-2xl border border-black/[0.08] bg-[#F8F8F6] px-4 py-3">
+                <p className="font-mono text-[10px] uppercase tracking-[0.1em] text-[#5E5E64]">
+                  Check-in note
+                </p>
+                <p className="text-sm text-[#111111] mt-1">
+                  &ldquo;{studentNotesAndRequests.checkInNote}&rdquo;
+                </p>
+              </div>
+            ) : null}
+
+            {studentNotesAndRequests.messages.map((msg, idx) => (
+              <div
+                key={`${msg.time || idx}`}
+                className="rounded-2xl border border-[#991B1B]/20 bg-[#FEECEC] px-4 py-3"
+              >
+                <p className="font-mono text-[10px] uppercase tracking-[0.1em] text-[#991B1B]">
+                  Direct message to mentor
+                </p>
+                <p className="text-sm text-[#111111] mt-1">
+                  &ldquo;{msg.message}&rdquo;
+                </p>
+              </div>
+            ))}
+
+            {studentNotesAndRequests.requests.length > 0 ? (
+              <div className="flex flex-wrap gap-2">
+                {studentNotesAndRequests.requests.map((req, idx) => (
+                  <span
+                    key={`${req.type || idx}`}
+                    className="inline-flex items-center gap-1.5 rounded-full border border-black/10 bg-[#F7FAD2] px-3.5 py-1.5 text-xs font-semibold text-[#111111]"
+                  >
+                    Requested: {req.label || req.type}
+                  </span>
+                ))}
+              </div>
+            ) : null}
+          </div>
+        </Card>
+      ) : null}
 
       {/* Consented Signal Charts (Weeks 1 to currentWeek) */}
       <Card

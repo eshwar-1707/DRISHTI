@@ -150,9 +150,10 @@ export default function Crisis({
       message: mentorNote.trim() || "Could we talk when you have a moment?",
       time: new Date().toISOString(),
     };
-    persistMentorMessage(messagePayload);
     if (typeof onMessageMentor === "function") {
       onMessageMentor(messagePayload);
+    } else {
+      persistMentorMessage(messagePayload);
     }
     setMentorSent(true);
     setShowMentorBox(false);

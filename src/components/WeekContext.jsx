@@ -15,6 +15,8 @@ const STORAGE_KEYS = {
   outcomes: "drishti_mentor_outcomes",
   crisis: "drishti_crisis_events",
   checkins: "drishti_checkins",
+  studentMessages: "drishti_student_messages",
+  supportRequests: "drishti_student_support_requests",
 };
 
 function safeReadJson(key, fallback) {
@@ -68,6 +70,16 @@ export function WeekProvider({ children }) {
     return Array.isArray(list) ? list : [];
   });
 
+  const [studentMessages, setStudentMessages] = useState(() => {
+    const list = safeReadJson(STORAGE_KEYS.studentMessages, []);
+    return Array.isArray(list) ? list : [];
+  });
+
+  const [supportRequests, setSupportRequests] = useState(() => {
+    const list = safeReadJson(STORAGE_KEYS.supportRequests, []);
+    return Array.isArray(list) ? list : [];
+  });
+
   useEffect(() => {
     safeWriteJson(STORAGE_KEYS.week, currentWeek);
   }, [currentWeek]);
@@ -92,6 +104,14 @@ export function WeekProvider({ children }) {
   useEffect(() => {
     safeWriteJson(STORAGE_KEYS.checkins, checkIns);
   }, [checkIns]);
+
+  useEffect(() => {
+    safeWriteJson(STORAGE_KEYS.studentMessages, studentMessages);
+  }, [studentMessages]);
+
+  useEffect(() => {
+    safeWriteJson(STORAGE_KEYS.supportRequests, supportRequests);
+  }, [supportRequests]);
 
   function setCurrentWeek(weekNum) {
     const clamped = Math.min(12, Math.max(1, Number(weekNum) || 1));
@@ -162,6 +182,26 @@ export function WeekProvider({ children }) {
     });
   }
 
+  function addStudentMessage(entry) {
+    setStudentMessages((prev) => [
+      { ...entry, time: entry.time || new Date().toISOString() },
+      ...prev,
+    ]);
+  }
+
+  function addSupportRequest(entry) {
+    setSupportRequests((prev) => {
+      const exists = prev.some(
+        (item) =>
+          item.studentId === entry.studentId &&
+          item.week === entry.week &&
+          item.type === entry.type
+      );
+      if (exists) return prev;
+      return [{ ...entry, time: entry.time || new Date().toISOString() }, ...prev];
+    });
+  }
+
   const value = {
     currentWeek,
     setCurrentWeek,
@@ -174,6 +214,10 @@ export function WeekProvider({ children }) {
     addCrisisEvent,
     checkIns,
     saveCheckIn,
+    studentMessages,
+    addStudentMessage,
+    supportRequests,
+    addSupportRequest,
   };
 
   return <WeekContext.Provider value={value}>{children}</WeekContext.Provider>;

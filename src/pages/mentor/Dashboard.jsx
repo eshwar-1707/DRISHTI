@@ -16,6 +16,7 @@ import Tag from "../../components/Tag";
 import { useAuth } from "../../components/AuthContext";
 import { useWeek } from "../../components/WeekContext";
 import mentorsData from "../../data/mentors.json";
+import { applyCohortLiveState } from "../../engine/liveState";
 import { getMentees, getMentorAlerts } from "../../engine/scoring";
 
 const LEVEL_RANK = {
@@ -35,7 +36,14 @@ const FILTER_OPTIONS = [
 
 export default function Dashboard() {
   const { user } = useAuth();
-  const { currentWeek, setCurrentWeek, crisisEvents, mentorOutcomes } = useWeek();
+  const {
+    currentWeek,
+    setCurrentWeek,
+    crisisEvents,
+    mentorOutcomes,
+    checkIns,
+    consentByStudent,
+  } = useWeek();
   const mentorId = user?.role === "mentor" ? user.id : "M01";
   const [searchParams, setSearchParams] = useSearchParams();
   const [levelFilter, setLevelFilter] = useState("all");
@@ -99,8 +107,14 @@ export default function Dashboard() {
 
   // Build ranked list: crisis -> red -> amber (capped at 5 by getMentorAlerts) -> steady
   const rankedMentees = useMemo(() => {
-    const allMentees = getMentees(mentorId);
-    const engineAlerts = getMentorAlerts(mentorId, currentWeek);
+    const allMentees = applyCohortLiveState(getMentees(mentorId), {
+      checkIns,
+      consentByStudent,
+      crisisEvents,
+    });
+    const engineAlerts = getMentorAlerts(mentorId, currentWeek, {
+      mentees: allMentees,
+    });
     const alertMap = new Map(
       engineAlerts.map(({ student, result }) => [student.id, result])
     );
@@ -157,7 +171,7 @@ export default function Dashboard() {
       }
       return a.student.name.localeCompare(b.student.name);
     });
-  }, [mentorId, currentWeek, crisisEvents, mentorOutcomes]);
+  }, [mentorId, currentWeek, crisisEvents, mentorOutcomes, checkIns, consentByStudent]);
 
   const counts = useMemo(() => {
     const summary = {

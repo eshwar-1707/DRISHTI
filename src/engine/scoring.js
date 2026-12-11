@@ -27,7 +27,8 @@ function buildCacheKey(student, week) {
   const consentKey = LAYERS.map((l) =>
     student.consent?.[l] === false ? "0" : "1"
   ).join("");
-  return `${student.id}:${week}:${consentKey}`;
+  const liveSuffix = student._liveVersion ? `:${student._liveVersion}` : "";
+  return `${student.id}:${week}:${consentKey}${liveSuffix}`;
 }
 
 export function getStudents() {
@@ -356,8 +357,10 @@ export function scoreWeek(student, week) {
  * Returns sorted mentor alerts for a week.
  * Crisis and red alerts are never capped; amber alerts are capped at 5 per mentor per week (highest overall first).
  */
-export function getMentorAlerts(mentorId, week) {
-  const mentees = getMentees(mentorId);
+export function getMentorAlerts(mentorId, week, options = {}) {
+  const mentees = Array.isArray(options?.mentees)
+    ? options.mentees
+    : getMentees(mentorId);
   const scored = mentees
     .map((student) => ({ student, result: scoreWeek(student, week) }))
     .filter(({ result }) => result.level !== "none");

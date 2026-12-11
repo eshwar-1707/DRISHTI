@@ -1,4 +1,4 @@
-import React from "react";
+import React, { Suspense, lazy } from "react";
 import {
   BrowserRouter,
   NavLink,
@@ -21,23 +21,35 @@ import { AuthProvider, useAuth } from "./components/AuthContext";
 import { WeekProvider, useWeek } from "./components/WeekContext";
 
 // Auth
-import Login from "./pages/Login";
+const Login = lazy(() => import("./pages/Login"));
 
 // Member 1: Student pages
-import Consent from "./pages/student/Consent";
-import CheckIn from "./pages/student/CheckIn";
-import MyWeek from "./pages/student/MyWeek";
-import Crisis from "./pages/student/Crisis";
+const Consent = lazy(() => import("./pages/student/Consent"));
+const CheckIn = lazy(() => import("./pages/student/CheckIn"));
+const MyWeek = lazy(() => import("./pages/student/MyWeek"));
+const Crisis = lazy(() => import("./pages/student/Crisis"));
 
 // Member 3: Mentor pages
-import Dashboard from "./pages/mentor/Dashboard";
-import StudentDetail from "./pages/mentor/StudentDetail";
-import Timeline from "./pages/mentor/Timeline";
+const Dashboard = lazy(() => import("./pages/mentor/Dashboard"));
+const StudentDetail = lazy(() => import("./pages/mentor/StudentDetail"));
+const Timeline = lazy(() => import("./pages/mentor/Timeline"));
 
 // Member 4: Actions, Counsellor & Leadership pages
-import ActionPanel from "./pages/actions/ActionPanel";
-import CounsellorQueue from "./pages/actions/CounsellorQueue";
-import Leadership from "./pages/actions/Leadership";
+const ActionPanel = lazy(() => import("./pages/actions/ActionPanel"));
+const CounsellorQueue = lazy(() => import("./pages/actions/CounsellorQueue"));
+const Leadership = lazy(() => import("./pages/actions/Leadership"));
+
+function PageLoader() {
+  return (
+    <div className="max-w-[1440px] mx-auto px-3 sm:px-5 py-10">
+      <div className="drishti-shell p-8 flex items-center justify-center">
+        <span className="font-mono text-xs uppercase tracking-[0.12em] text-[#5E5E64]">
+          Loading view...
+        </span>
+      </div>
+    </div>
+  );
+}
 
 const ROLE_SUBTITLE = {
   student: "STUDENT PORTAL",
@@ -266,12 +278,23 @@ function StudentRoutes() {
     addCrisisEvent,
     checkIns,
     saveCheckIn,
+    mentorOutcomes,
+    supportRequests,
+    addSupportRequest,
+    addStudentMessage,
   } = useWeek();
 
   const studentId = user.id;
   const studentConsent = getConsent(studentId);
   const latestCheckIn = checkIns.find(
     (c) => c.studentId === studentId && c.week === currentWeek
+  );
+  const careMessages = (mentorOutcomes || []).filter(
+    (o) =>
+      o.studentId === studentId &&
+      o.action === "messaged" &&
+      typeof o.note === "string" &&
+      o.note.trim().length > 0
   );
 
   return (
@@ -285,6 +308,9 @@ function StudentRoutes() {
             currentWeek={currentWeek}
             consent={studentConsent}
             latestCheckIn={latestCheckIn}
+            careMessages={careMessages}
+            supportRequests={supportRequests}
+            onRequestSupport={addSupportRequest}
             showFooter={false}
           />
         }
@@ -320,6 +346,7 @@ function StudentRoutes() {
             currentWeek={currentWeek}
             crisisEvents={crisisEvents}
             onCrisisEvent={addCrisisEvent}
+            onMessageMentor={addStudentMessage}
             showFooter={false}
           />
         }
@@ -334,7 +361,8 @@ function AppRoutes() {
   const homePath = user ? ROLE_HOME_PATH[user.role] : "/login";
 
   return (
-    <Routes>
+    <Suspense fallback={<PageLoader />}>
+      <Routes>
       <Route path="/login" element={<Login />} />
       <Route path="/" element={<Navigate to={homePath} replace />} />
 
@@ -427,7 +455,8 @@ function AppRoutes() {
       />
 
       <Route path="*" element={<Navigate to={homePath} replace />} />
-    </Routes>
+      </Routes>
+    </Suspense>
   );
 }
 

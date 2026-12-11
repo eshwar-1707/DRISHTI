@@ -125,6 +125,9 @@ export default function MyWeek({
   currentWeek = 5,
   consent: controlledConsent,
   latestCheckIn,
+  careMessages = [],
+  supportRequests = [],
+  onRequestSupport,
   onOpenConsent,
   onOpenCheckIn,
   onOpenCrisis,
@@ -539,15 +542,30 @@ export default function MyWeek({
 
   const activeLayerNames = LAYER_META.filter((l) => activeConsent[l.key]);
 
+  const persistedRequested = useMemo(() => {
+    const map = {};
+    for (const req of supportRequests || []) {
+      if (req.studentId === studentId && req.week === currentWeek && req.type) {
+        map[req.type] = true;
+      }
+    }
+    return map;
+  }, [supportRequests, studentId, currentWeek]);
+
   function handleNextStepClick(step) {
     if (!student) return;
-    saveSupportRequest({
+    const payload = {
       studentId: student.id,
       week: currentWeek,
       type: step.key,
       label: step.title,
       time: new Date().toISOString(),
-    });
+    };
+    if (typeof onRequestSupport === "function") {
+      onRequestSupport(payload);
+    } else {
+      saveSupportRequest(payload);
+    }
     setRequestedHelp((prev) => ({ ...prev, [step.key]: true }));
   }
 
@@ -739,6 +757,37 @@ export default function MyWeek({
           </div>
 
           <div className="lg:col-span-5 flex flex-col gap-4">
+            {/* Warm messages from mentor / care team */}
+            {careMessages.length > 0 ? (
+              <section
+                aria-label="Messages from your care team"
+                className="rounded-[24px] bg-[#E9F3EC] border border-[#14532D]/15 p-5 flex flex-col gap-2.5"
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <p className="font-mono text-[10px] uppercase tracking-[0.12em] text-[#14532D]">
+                    CARE TEAM NOTE
+                  </p>
+                  <span className="font-mono text-[10px] text-[#14532D]">
+                    {careMessages.length} message{careMessages.length === 1 ? "" : "s"}
+                  </span>
+                </div>
+                {careMessages.map((msg, idx) => (
+                  <div
+                    key={`${msg.week}-${msg.time || idx}`}
+                    className="rounded-2xl bg-white border border-[#14532D]/10 p-3.5"
+                  >
+                    <p className="text-[13px] text-[#111111] leading-relaxed">
+                      &ldquo;{msg.note}&rdquo;
+                    </p>
+                    <p className="font-mono text-[10px] text-[#5E5E64] mt-1.5">
+                      {msg.senderName || student.mentorName || "Your care team"} · Week{" "}
+                      {msg.week}
+                    </p>
+                  </div>
+                ))}
+              </section>
+            ) : null}
+
             {/* Gentle optional next steps */}
             {nextSteps.length > 0 && (
               <section
@@ -759,7 +808,9 @@ export default function MyWeek({
 
                 <div className="flex flex-col gap-2.5">
                   {nextSteps.map((step) => {
-                    const done = Boolean(requestedHelp[step.key]);
+                    const done = Boolean(
+                      requestedHelp[step.key] || persistedRequested[step.key]
+                    );
                     const StepIcon = step.Icon;
                     return (
                       <div

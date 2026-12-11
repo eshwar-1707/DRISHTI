@@ -11,6 +11,7 @@ import Card from "../../components/Card";
 import Tag from "../../components/Tag";
 import { useWeek } from "../../components/WeekContext";
 import mentorsData from "../../data/mentors.json";
+import { applyCohortLiveState } from "../../engine/liveState";
 import { getSupportSuggestions } from "../../engine/routing";
 import { getStudents, scoreWeek } from "../../engine/scoring";
 
@@ -36,7 +37,13 @@ function writeStoredBookings(map) {
 }
 
 export default function CounsellorQueue() {
-  const { currentWeek, crisisEvents, mentorOutcomes, checkIns } = useWeek();
+  const {
+    currentWeek,
+    crisisEvents,
+    mentorOutcomes,
+    checkIns,
+    consentByStudent,
+  } = useWeek();
   const [bookings, setBookings] = useState(() => readStoredBookings());
 
   useEffect(() => {
@@ -53,7 +60,11 @@ export default function CounsellorQueue() {
   // 2. Red referrals (mentor-referred to Student Counsellor + engine level === "red")
   // 3. Escalated amber alerts (unaddressed amber alerts or amber alerts persisted >1 week)
   const queueItems = useMemo(() => {
-    const students = getStudents();
+    const students = applyCohortLiveState(getStudents(), {
+      checkIns,
+      consentByStudent,
+      crisisEvents,
+    });
     const studentById = new Map(students.map((s) => [s.id, s]));
 
     const outcomeByStudent = new Map();
@@ -182,7 +193,7 @@ export default function CounsellorQueue() {
     tier3EscalatedAmber.sort((a, b) => (b.overallSort || 0) - (a.overallSort || 0));
 
     return [...tier1Crisis, ...tier2RedOrReferred, ...tier3EscalatedAmber];
-  }, [currentWeek, crisisEvents, mentorOutcomes, checkIns]);
+  }, [currentWeek, crisisEvents, mentorOutcomes, checkIns, consentByStudent]);
 
   const counts = useMemo(() => {
     const out = { crisis: 0, red: 0, amber: 0 };
